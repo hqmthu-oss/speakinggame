@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Routine Spin & Speak — Unit 1 Daily Life</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/2.44.0/iconfont/tabler-icons.min.css">
+<style>
+  :root{
+    --navy:#0C447C;
+    --navy-dark:#042C53;
+    --gold:#BA7517;
+    --bg:#F4F6F8;
+    --card-bg:#FFFFFF;
+    --border:#D9DEE3;
+    --text-secondary:#5A6472;
+    --text-muted:#8A93A0;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    min-height:100vh;
+    background:var(--bg);
+    font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color:#1A1D21;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+  }
+  .wrap{
+    width:100%;
+    max-width:520px;
+  }
+  .header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:6px;
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .brand i{
+    font-size:22px;
+    color:var(--navy);
+  }
+  .brand span{
+    font-size:18px;
+    font-weight:600;
+    color:var(--navy-dark);
+  }
+  .subtitle{
+    font-size:13px;
+    color:var(--text-muted);
+    margin:0 0 20px;
+  }
+  #turnLabel{
+    font-size:13px;
+    color:var(--text-secondary);
+    font-weight:500;
+  }
+  .scores{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+    margin-bottom:16px;
+  }
+  .score-card{
+    background:var(--card-bg);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:14px;
+    text-align:center;
+  }
+  .score-card .label{
+    font-size:12px;
+    color:var(--text-secondary);
+    margin-bottom:4px;
+  }
+  .score-card .value{
+    font-size:26px;
+    font-weight:700;
+    color:var(--navy-dark);
+  }
+  .game-card{
+    background:var(--card-bg);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:28px 20px;
+    text-align:center;
+    min-height:130px;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    gap:10px;
+    margin-bottom:18px;
+  }
+  #cardHint{
+    font-size:13px;
+    color:var(--text-muted);
+  }
+  #cardMain{
+    font-size:19px;
+    font-weight:600;
+    color:#1A1D21;
+  }
+  #cardAnswer{
+    font-size:15px;
+    color:var(--navy);
+    font-weight:600;
+    display:none;
+  }
+  .controls{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    justify-content:center;
+  }
+  button{
+    font-family:inherit;
+    font-size:14px;
+    font-weight:600;
+    padding:10px 18px;
+    border-radius:8px;
+    border:1px solid var(--border);
+    background:#fff;
+    color:#1A1D21;
+    cursor:pointer;
+    min-width:130px;
+    transition:transform 0.06s ease, background 0.15s ease;
+  }
+  button i{
+    margin-right:6px;
+    vertical-align:-2px;
+  }
+  button:hover:not(:disabled){
+    background:#F0F3F6;
+  }
+  button:active:not(:disabled){
+    transform:scale(0.97);
+  }
+  button:disabled{
+    opacity:0.4;
+    cursor:not-allowed;
+  }
+  #spinBtn{
+    background:var(--navy);
+    color:#fff;
+    border-color:var(--navy);
+  }
+  #spinBtn:hover{
+    background:var(--navy-dark);
+  }
+  #correctBtn{
+    border-color:var(--gold);
+    color:var(--gold);
+  }
+  .footer-note{
+    text-align:center;
+    font-size:12px;
+    color:var(--text-muted);
+    margin-top:18px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <div class="brand">
+      <i class="ti ti-microphone"></i>
+      <span>Routine Spin &amp; Speak</span>
+    </div>
+    <div id="turnLabel">Lượt: Player 1</div>
+  </div>
+  <p class="subtitle">Unit 1 · Daily Life — luyện Present Simple &amp; trạng từ tần suất</p>
+
+  <div class="scores">
+    <div class="score-card">
+      <div class="label">Player 1</div>
+      <div class="value" id="score1">0</div>
+    </div>
+    <div class="score-card">
+      <div class="label">Player 2</div>
+      <div class="value" id="score2">0</div>
+    </div>
+  </div>
+
+  <div class="game-card">
+    <div id="cardHint">Bấm "Quay" để bắt đầu</div>
+    <div id="cardMain"></div>
+    <div id="cardAnswer"></div>
+  </div>
+
+  <div class="controls">
+    <button id="spinBtn"><i class="ti ti-refresh"></i>Quay</button>
+    <button id="showBtn" disabled><i class="ti ti-eye"></i>Xem đáp án</button>
+    <button id="correctBtn" disabled><i class="ti ti-check"></i>Đúng +1</button>
+  </div>
+
+  <p class="footer-note">Học sinh nói to câu hoàn chỉnh trước khi bấm "Xem đáp án"</p>
+</div>
+
+<script>
+const subjects = [
+  {pronoun:"He", name:"Dan"},
+  {pronoun:"She", name:"Nina"},
+  {pronoun:"She", name:"Ava"},
+  {pronoun:"He", name:"Michael"},
+  {pronoun:"She", name:"Julia"}
+];
+const verbs = [
+  {base:"get up", form:"gets up"},
+  {base:"have breakfast", form:"has breakfast"},
+  {base:"exercise", form:"exercises"},
+  {base:"work", form:"works"},
+  {base:"study", form:"studies"},
+  {base:"catch the bus", form:"catches the bus"},
+  {base:"go online", form:"goes online"},
+  {base:"relax with friends", form:"relaxes with friends"},
+  {base:"watch TV", form:"watches TV"},
+  {base:"go to bed", form:"goes to bed"}
+];
+const adverbs = ["never","sometimes","often","usually","always"];
+
+let currentSubject, currentVerb, currentAdverb;
+let turn = 1;
+let score1 = 0, score2 = 0;
+
+const cardHint = document.getElementById('cardHint');
+const cardMain = document.getElementById('cardMain');
+const cardAnswer = document.getElementById('cardAnswer');
+const spinBtn = document.getElementById('spinBtn');
+const showBtn = document.getElementById('showBtn');
+const correctBtn = document.getElementById('correctBtn');
+const turnLabel = document.getElementById('turnLabel');
+const score1El = document.getElementById('score1');
+const score2El = document.getElementById('score2');
+
+function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+function spin(){
+  currentSubject = pick(subjects);
+  currentVerb = pick(verbs);
+  currentAdverb = pick(adverbs);
+  cardHint.textContent = 'Đặt câu với gợi ý sau:';
+  cardMain.textContent = currentSubject.name + ' (' + currentSubject.pronoun + ') · ' + currentVerb.base + ' · ' + currentAdverb;
+  cardAnswer.style.display = 'none';
+  showBtn.disabled = false;
+  correctBtn.disabled = true;
+}
+
+function showAnswer(){
+  const sentence = currentSubject.name + ' ' + currentAdverb + ' ' + currentVerb.form + '.';
+  cardAnswer.textContent = sentence;
+  cardAnswer.style.display = 'block';
+  correctBtn.disabled = false;
+}
+
+function markCorrect(){
+  if(turn === 1){ score1++; score1El.textContent = score1; turn = 2; }
+  else { score2++; score2El.textContent = score2; turn = 1; }
+  turnLabel.textContent = 'Lượt: Player ' + turn;
+  showBtn.disabled = true;
+  correctBtn.disabled = true;
+  cardHint.textContent = 'Bấm "Quay" để tiếp tục';
+  cardMain.textContent = '';
+  cardAnswer.style.display = 'none';
+}
+
+spinBtn.addEventListener('click', spin);
+showBtn.addEventListener('click', showAnswer);
+correctBtn.addEventListener('click', markCorrect);
+</script>
+</body>
+</html>
